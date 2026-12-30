@@ -35,7 +35,7 @@ fun translatedLocaleTags(): List<String> =
 
 android {
   namespace = "io.github.aedev.flow"
-  compileSdk = 36
+  compileSdk = 37
 
   defaultConfig {
     applicationId = "io.github.aedev.cesvny"
