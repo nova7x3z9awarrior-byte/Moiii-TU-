@@ -4,8 +4,6 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths:
-      - ".github/workflows/restore-flow-source.yml"
 
 permissions:
   contents: write
