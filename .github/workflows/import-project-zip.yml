@@ -1,0 +1,80 @@
+name: Import Android project ZIP
+
+on:
+  workflow_dispatch:
+    inputs:
+      zip_url:
+        description: "Direct HTTPS download URL for the project ZIP (publicly accessible)"
+        required: true
+        type: string
+      strip_root:
+        description: "Remove one common top-level folder from the ZIP, if present"
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+
+concurrency:
+  group: import-project-zip
+  cancel-in-progress: false
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Download and validate ZIP
+        env:
+          ZIP_URL: ${{ inputs.zip_url }}
+        run: |
+          set -euo pipefail
+          case "$ZIP_URL" in
+            https://*) ;;
+            *) echo "Please provide a direct HTTPS ZIP download URL."; exit 1 ;;
+          esac
+          curl --fail --location --retry 3 --max-time 300 "$ZIP_URL" -o "$RUNNER_TEMP/project.zip"
+          file "$RUNNER_TEMP/project.zip"
+          unzip -t "$RUNNER_TEMP/project.zip"
+
+      - name: Extract project
+        env:
+          STRIP_ROOT: ${{ inputs.strip_root }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/imported"
+          unzip -q "$RUNNER_TEMP/project.zip" -d "$RUNNER_TEMP/imported"
+          if [ "$STRIP_ROOT" = "true" ]; then
+            mapfile -t entries < <(find "$RUNNER_TEMP/imported" -mindepth 1 -maxdepth 1)
+            if [ "${#entries[@]}" -eq 1 ] && [ -d "${entries[0]}" ]; then
+              src="${entries[0]}"
+            else
+              echo "ZIP does not contain exactly one top-level directory; cannot strip root safely."
+              exit 1
+            fi
+          else
+            src="$RUNNER_TEMP/imported"
+          fi
+          # Prevent archive metadata and repository internals from being imported.
+          rsync -a --exclude='.git/' --exclude='.github/workflows/import-project-zip.yml' "$src"/ "$GITHUB_WORKSPACE"/
+          # Remove common machine-specific or generated content if present.
+          rm -rf "$GITHUB_WORKSPACE/.gradle" "$GITHUB_WORKSPACE/build" "$GITHUB_WORKSPACE/app/build"
+          rm -f "$GITHUB_WORKSPACE/local.properties"
+
+      - name: Commit and push imported project
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No changes to import."
+            exit 0
+          fi
+          git commit -m "Import Android project from ZIP"
+          git push origin HEAD:main
