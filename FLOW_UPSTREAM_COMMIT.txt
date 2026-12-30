@@ -1,0 +1,3 @@
+Production source additions are from Flow-Tube/Flow
+Pinned upstream commit: dc03fdf2a71bb36aa31b818717e02c7c19e74d14
+Existing destination files were preserved; only missing app/src/main files were added.
