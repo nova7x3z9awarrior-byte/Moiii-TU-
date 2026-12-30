@@ -28,9 +28,10 @@ jobs:
       - name: Fetch pinned public Flow source
         run: |
           git clone --depth 1 --filter=blob:none --sparse https://github.com/Flow-Tube/Flow.git /tmp/flow-upstream
-          git -C /tmp/flow-upstream sparse-checkout set app/src/main License
+          git -C /tmp/flow-upstream sparse-checkout set app/src/main
           git -C /tmp/flow-upstream fetch --depth 1 origin dc03fdf2a71bb36aa31b818717e02c7c19e74d14
           git -C /tmp/flow-upstream checkout --detach dc03fdf2a71bb36aa31b818717e02c7c19e74d14
+          git -C /tmp/flow-upstream show dc03fdf2a71bb36aa31b818717e02c7c19e74d14:License > /tmp/flow-upstream/License
 
       - name: Restore missing production source without overwriting existing files
         run: |
