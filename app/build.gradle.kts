@@ -72,7 +72,7 @@ android {
   }
 
   androidResources {
-    generateLocaleConfig = true
+    generateLocaleConfig = false
     localeFilters += listOf("en") + translatedLocaleQualifiers()
   }
 
