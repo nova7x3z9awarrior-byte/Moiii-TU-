@@ -1,0 +1,8 @@
+{
+  "name": "Remix FlowTube Code Inspector",
+  "description": "Inspects GitHub repositories for security vulnerabilities, malware, and safety issues while preserving original code.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
