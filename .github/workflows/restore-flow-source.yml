@@ -75,6 +75,7 @@ jobs:
             echo "No source additions to commit."
           else
             git commit -m "Restore missing Flow production source files"
+            git pull --rebase origin main
             git push origin HEAD:main
           fi
 
